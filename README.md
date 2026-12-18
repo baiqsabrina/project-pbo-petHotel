@@ -1,219 +1,194 @@
 # Pet Hotel Management System
 
-Aplikasi desktop berbasis Java Swing untuk simulasi pemesanan penitipan hewan. Pengguna memilih hewan, tipe kamar, dan durasi, lalu mengonfirmasi pembayaran dalam 10 detik. Transaksi yang berhasil disimpan otomatis ke database MySQL.
+Aplikasi desktop berbasis **Java Swing + MySQL (JDBC)** untuk memesan penitipan hewan (kucing, anjing, kelinci) di pet hotel. Pengguna memilih hewan, memilih tipe kamar dan durasi, membayar dalam batas waktu 10 detik, lalu pesanan tersimpan ke database dan bisa dilihat di halaman riwayat.
 
-Aplikasi ini tidak memakai login maupun halaman CRUD manual.
+---
 
-## Anggota Tim
+## Tim & Pembagian Tugas
 
-| Nama | Peran |
-|---|---|
-| Nadine | Model hewan dan Frame 1 |
-| Sabrina | Frame 2 dan perhitungan biaya |
-| Sultan | Frame 3 dan hitung mundur |
-| Adit | Database dan integrasi |
+| | **Nadine** | **Sabrina** | **Sultan** | **Adit** |
+|---|---|---|---|---|
+| **File utama** | `Main.java`, `PilihHewanFrame.java`, `assets/` | `PilihKamarFrame.java`, `Kamar.java`, `Ui.java` | `PembayaranDialog.java` | `RiwayatFrame.java`, `Db.java`, `pethotel_db.sql`, `lib/` |
+| **Inheritance** | `PilihHewanFrame extends JFrame` | `PilihKamarFrame extends JFrame` | `PembayaranDialog extends JDialog` | `MuatRiwayatThread extends Thread`, `RiwayatFrame extends JFrame` |
+| **Abstract** | Membuat `BaseFrame.java` (abstract) | Implement `BaseFrame` di `PilihKamarFrame` | Membuat `BaseDialog.java` (abstract), implement di `PembayaranDialog` | Implement `BaseFrame` di `RiwayatFrame` |
+| **GUI** | Frame pilih hewan (kartu hewan, header, tombol riwayat) | Frame pilih kamar (radio, combo durasi, total biaya) + helper UI | Dialog pembayaran (ringkasan, tombol konfirmasi) | Frame riwayat (tabel, status, tombol muat ulang) |
+| **Thread** | `Timer` jam berjalan + `SwingUtilities.invokeLater` di `Main` | `ProsesSimpanPesananTask` (`Runnable`) | `Timer` hitung mundur 10 detik + menjalankan `new Thread(task)` | `MuatRiwayatThread` |
 
-## Alur Aplikasi
+### Urutan push
 
-| Frame | Nama | Isi | Tombol |
-|---|---|---|---|
-| 1 | Pemilihan Hewan | Pilihan Cat, Dog, Rabbit beserta gambar | Next |
-| 2 | Kamar dan Durasi | Standard, Premium, VIP, jumlah hari, total otomatis | Payment |
-| 3 | Konfirmasi Pembayaran | Ringkasan, total, hitung mundur 10 detik | OK |
+1. **Nadine** push `BaseFrame.java` dan **Sultan** push `BaseDialog.java` lebih dulu (dipakai oleh anggota lain).
+2. **Sabrina** dan **Adit** `git pull` dulu, lalu push bagian masing-masing.
+3. Tiap orang hanya mengubah file miliknya, sehingga risiko konflik merge kecil.
 
-Jika OK ditekan sebelum waktu habis, data disimpan. Jika waktu habis, pembayaran dibatalkan dan tidak ada data yang disimpan.
+### Checklist
 
-## Teknologi
+- [ ] Nadine: `Main.java`, `PilihHewanFrame.java`, `assets/`, `BaseFrame.java`
+- [ ] Sabrina: `PilihKamarFrame.java`, `Kamar.java`, `Ui.java`, `ProsesSimpanPesananTask.java`
+- [ ] Sultan: `PembayaranDialog.java`, `BaseDialog.java`
+- [ ] Adit: `RiwayatFrame.java`, `MuatRiwayatThread.java`, `Db.java`, `pethotel_db.sql`, `lib/`
 
-- Java (JDK 17 atau lebih baru) dan Java Swing
-- MySQL melalui Laragon
-- MySQL Connector/J (JDBC)
+> **Catatan Abstract:** pada kode saat ini belum ada abstract class. `BaseFrame` dan `BaseDialog` adalah tambahan baru yang berisi pengaturan dasar window (ukuran, posisi, `setResizable`) dan satu method abstrak, misalnya `buatUI()`, yang diisi oleh masing-masing frame/dialog.
 
-## Struktur Kode
+---
 
-```text
-PetHotel/
-├── README.md
-├── docs/
-│   └── PetHotel_UML.drawio
-├── lib/
-│   └── mysql-connector-j-<versi>.jar
-├── database/
-│   └── pethotel_db.sql            # hasil export database
-├── resources/
-│   └── images/
-│       ├── cat.png
-│       ├── dog.png
-│       └── rabbit.png
-└── src/
-    └── pethotel/
-        ├── Main.java
-        ├── model/
-        │   ├── Pet.java            # abstract class
-        │   ├── Cat.java
-        │   ├── Dog.java
-        │   ├── Rabbit.java
-        │   ├── RoomType.java       # enum
-        │   ├── Booking.java
-        │   └── Payment.java
-        ├── view/
-        │   ├── PetSelectionFrame.java
-        │   ├── RoomSelectionFrame.java
-        │   └── PaymentDialog.java
-        ├── thread/
-        │   └── CountdownThread.java
-        └── database/
-            ├── DatabaseConnection.java
-            └── BookingDAO.java
+## 🔄 Alur Aplikasi
+
+```
+PilihHewanFrame  ──Pilih hewan──▶  PilihKamarFrame  ──Lanjut ke Pembayaran──▶  PembayaranDialog
+      │                                  ▲                                            │
+      │                                  └───────────── Kembali ──────────────────────┤
+      │                                                                               │
+      └──List pesanan──▶ RiwayatFrame                          Konfirmasi ──▶ simpan ke DB (thread)
+                              ▲                                                       │
+                              └──────────── kembali ke PilihHewanFrame ◀──────────────┘
 ```
 
-## Penerapan Materi PBO
+1. **Pilih hewan**: Cat, Dog, atau Rabbit.
+2. **Pilih kamar dan durasi**: Standard, Premium, atau VIP, 1 sampai 14 hari. Total biaya dihitung langsung.
+3. **Pembayaran**: dialog modal dengan countdown 10 detik. Jika waktu habis, pembayaran dibatalkan.
+4. **Konfirmasi**: pesanan disimpan ke database di thread terpisah supaya UI tidak freeze.
+5. **Riwayat**: daftar pesanan yang sudah dibayar dimuat dari database di thread terpisah.
 
-| Materi | Penerapan |
-|---|---|
-| Abstract class | `Pet` sebagai kelas dasar |
-| Inheritance | `Cat`, `Dog`, `Rabbit` mewarisi `Pet` |
-| Polymorphism | `getDailyRate()` menghasilkan tarif berbeda tiap hewan |
-| Encapsulation | Atribut `private`/`protected`, diakses lewat method |
-| Thread | `CountdownThread` menjalankan hitung mundur |
+---
 
-## Tarif dan Rumus Biaya
+## 📁 Struktur Project
 
-**Total = (tarif hewan + harga kamar) × jumlah hari**
-
-Nominal berikut adalah contoh awal dan perlu disepakati tim.
-
-| Hewan | Tarif per hari |
-|---|---|
-| Cat | Rp50.000 |
-| Dog | Rp75.000 |
-| Rabbit | Rp40.000 |
-
-| Kamar | Harga per hari |
-|---|---|
-| Standard | Rp50.000 |
-| Premium | Rp100.000 |
-| VIP | Rp150.000 |
-
-Contoh: Cat, Premium, 3 hari = (50.000 + 100.000) × 3 = **Rp450.000**.
-
-## Database
-
-Nama database: **`pethotel_db`**, berisi tabel `pets`, `rooms`, `reservations`, dan `payments`.
-
-> **Perlu dicek:** susunan kolom di bawah adalah rancangan. Cocokkan dengan tabel yang sudah dibuat (jalankan `DESCRIBE nama_tabel;` di HeidiSQL), lalu perbarui bagian ini jika berbeda.
-
-| Tabel | Kolom | Fungsi |
-|---|---|---|
-| `pets` | `id` (PK), `type`, `daily_rate` | Data jenis hewan |
-| `rooms` | `id` (PK), `type`, `price` | Data tipe kamar |
-| `reservations` | `id` (PK), `pet_id` (FK), `room_id` (FK), `days`, `total_cost`, `created_at` | Data pemesanan |
-| `payments` | `id` (PK), `reservation_id` (FK), `amount`, `paid_at` | Data pembayaran |
-
-Relasi:
-
-- Satu data `pets` dapat dipakai banyak `reservations`.
-- Satu data `rooms` dapat dipakai banyak `reservations`.
-- Satu `reservations` memiliki satu `payments`.
-
-Tabel `pets` dan `rooms` diisi sekali di awal. Nilainya harus sama dengan tarif di kode Java.
-
-## Cara Menjalankan
-
-1. Buka Laragon, lalu klik **Start All**.
-2. Klik **Database** untuk membuka HeidiSQL.
-3. Pastikan `pethotel_db` dan keempat tabelnya ada. Di komputer anggota lain, import `database/pethotel_db.sql` dulu.
-4. Buka proyek di NetBeans, IntelliJ IDEA, atau VS Code.
-5. Tambahkan file `.jar` MySQL Connector/J di folder `lib/` ke library proyek.
-6. Jalankan `Main.java`.
-
-Konfigurasi koneksi bawaan Laragon (sesuaikan jika sudah diubah):
-
-```java
-private static final String URL = "jdbc:mysql://localhost:3306/pethotel_db";
-private static final String USER = "root";
-private static final String PASSWORD = "";
+```
+pethotel/
+├── assets/                 # gambar kartu hewan (anjing, kelinci, kucing)
+├── lib/                    # mysql-connector-j (JDBC driver)
+├── src/                    # source code Java
+│   ├── Main.java
+│   ├── Ui.java
+│   ├── Kamar.java
+│   ├── Db.java
+│   ├── PilihHewanFrame.java
+│   ├── PilihKamarFrame.java
+│   ├── PembayaranDialog.java
+│   ├── RiwayatFrame.java
+│   ├── ProsesSimpanPesananTask.java
+│   └── MuatRiwayatThread.java
+├── pethotel_db.sql         # skema + data awal database
+└── bin/                    # hasil kompilasi (.class)
 ```
 
-## Pembagian Tugas
+---
 
-### 1. Nadine: Model Hewan dan Frame 1
+## 🧩 Penjelasan Kode per File
 
-**File:** `Pet.java`, `Cat.java`, `Dog.java`, `Rabbit.java`, `PetSelectionFrame.java`, `Main.java`
+### `Main.java` (Nadine)
+Titik masuk aplikasi. Mengatur Look and Feel sistem, lalu membuka `PilihHewanFrame` lewat `SwingUtilities.invokeLater` agar GUI dibuat di *Event Dispatch Thread* (EDT).
 
-- [ ] Membuat abstract class `Pet` dan tiga turunannya.
-- [ ] Menyiapkan gambar Cat, Dog, dan Rabbit.
-- [ ] Membuat pilihan hewan dengan `JRadioButton` dan `ButtonGroup`.
-- [ ] Menampilkan peringatan jika belum ada hewan yang dipilih.
-- [ ] Membuka Frame 2 lewat tombol Next dan mengirim objek `Pet`.
+### `PilihHewanFrame.java` (Nadine)
+Frame 1 (700x500), `extends JFrame`.
+- Header berisi judul **PET HOTEL** dan jam aktif (`HH:mm:ss`) yang diperbarui tiap detik oleh `javax.swing.Timer`.
+- Tiga kartu hewan dibuat oleh `buatKartuHewan()`: gambar dari `assets/` (kalau file tidak ada, tampil teks pengganti), nama, deskripsi, dan tombol **Pilih hewan**.
+- Tombol **List pesanan yang sudah dipesan** membuka `RiwayatFrame`.
+- `dispose()` di-override untuk menghentikan timer agar tidak bocor.
 
-### 2. Sabrina: Frame 2 dan Perhitungan Biaya
+### `PilihKamarFrame.java` (Sabrina)
+Frame 2 (600x480), `extends JFrame`.
+- `JRadioButton` untuk tipe kamar (default Premium), dikelompokkan dengan `ButtonGroup`.
+- `JComboBox` durasi 1 sampai 14 hari (default 3 hari).
+- `perbaruiTotal()` menghitung ulang total biaya setiap kali pilihan berubah.
+- Tombol **Kembali** ke frame 1 dan **Lanjut ke Pembayaran** membuka `PembayaranDialog`.
 
-**File:** `RoomType.java`, `Booking.java`, `RoomSelectionFrame.java`
+### `Kamar.java` (Sabrina)
+`enum` tipe kamar: `STANDARD` (Rp 50.000), `PREMIUM` (Rp 100.000), `VIP` (Rp 150.000). Menyimpan nama, harga per hari, dan keterangan fasilitas.
 
-- [ ] Membuat enum `RoomType` beserta harganya.
-- [ ] Membuat class `Booking` dan method `calculateTotal()`.
-- [ ] Membuat pilihan kamar dan `JSpinner` jumlah hari (minimal 1).
-- [ ] Memperbarui total setiap kali kamar atau jumlah hari berubah.
-- [ ] Membuka Frame 3 lewat tombol Payment dan mengirim objek `Booking`.
+### `Ui.java` (Sabrina)
+Kelas utilitas (`final`, constructor private) yang berisi:
+- Palet warna aplikasi (`BG_KREM`, `HEADER_BIRU`, `TOMBOL_HIJAU`, dll).
+- `formatRupiah()` dan `formatRupiahTabel()` untuk format mata uang lokal Indonesia.
+- Pembuat tombol: `buatTombol()` (warna solid) dan `buatTombolSekunder()` (putih, border tipis).
+- Popup: `tampilPeringatan()`, `tampilSukses()` (ikon centang hijau digambar dengan `Graphics2D`), dan `tampilError()`.
 
-### 3. Sultan: Frame 3 dan Hitung Mundur
+### `PembayaranDialog.java` (Sultan)
+Frame 3 (400x320), `extends JDialog` modal.
+- Menampilkan ringkasan pesanan: hewan, kamar, durasi, tarif per hari, total.
+- `Timer` hitung mundur 10 detik. Jika habis, dialog ditutup dan muncul peringatan pembayaran dibatalkan.
+- `prosesKonfirmasi()` menghentikan timer, menonaktifkan tombol (mencegah klik ganda), lalu menjalankan `ProsesSimpanPesananTask` di thread baru.
+- `selesaiSimpan()` dipanggil saat sukses: menampilkan popup sukses lalu kembali ke frame 1. `gagalSimpan()` dipanggil saat gagal: menampilkan popup error.
 
-**File:** `Payment.java`, `PaymentDialog.java`, `CountdownThread.java`
+### `ProsesSimpanPesananTask.java` (Sabrina)
+`implements Runnable`. Memanggil `Db.simpanPesanan()` di background. Hasilnya dikirim kembali ke UI lewat `SwingUtilities.invokeLater` (`selesaiSimpan` atau `gagalSimpan`).
 
-- [ ] Membuat `JDialog` berisi ringkasan pesanan dan total biaya.
-- [ ] Membuat hitung mundur 10 detik dengan `Thread`.
-- [ ] Memperbarui label waktu lewat `SwingUtilities.invokeLater`.
-- [ ] Menghentikan thread saat OK ditekan atau dialog ditutup.
-- [ ] Membatalkan pembayaran otomatis saat waktu habis.
-- [ ] Memanggil `BookingDAO.save()` saat pembayaran dikonfirmasi.
+### `RiwayatFrame.java` (Adit)
+Frame riwayat (700x480), `extends JFrame`.
+- `JTable` dengan `DefaultTableModel` yang tidak bisa diedit. Kolom: No., Waktu pesanan, Hewan, Kamar, Durasi, Total harga.
+- `muatData()` mengosongkan tabel, lalu menjalankan `MuatRiwayatThread`.
+- `tampilkan()` mengisi tabel. Nomor pemuatan (`idPemuatan`) dipakai untuk mengabaikan hasil thread lama jika pengguna menekan **Muat ulang** berkali-kali.
 
-### 4. Adit: Database dan Integrasi
+### `MuatRiwayatThread.java` (Adit)
+`extends Thread`. Mengambil data lewat `Db.ambilRiwayatPesanan()` di background, lalu mengirim hasilnya ke `RiwayatFrame.tampilkan()` lewat `invokeLater` (berisi `null` jika gagal).
 
-**File:** `DatabaseConnection.java`, `BookingDAO.java`, `pethotel_db.sql`
+### `Db.java` (Adit)
+Akses database MySQL dengan JDBC (kelas `final`, constructor private).
+- `getConnection()` membuka koneksi ke `pethotel_db` (`localhost:3306`, user `root`, tanpa password, timeout 3 detik).
+- `simpanPesanan()` melakukan satu **transaksi**: cari `pet_id` dan `room_id`, insert ke `reservations`, lalu insert ke `payments` dengan status `Success`. Jika ada error, di-`rollback`.
+- `ambilRiwayatPesanan()` mengambil pesanan berstatus `Success` (JOIN `reservations`, `pets`, `rooms`, `payments`), diurutkan dari ID terbesar.
 
-- [ ] Memeriksa struktur tabel dan mengisi data awal `pets` dan `rooms`.
-- [ ] Membuat koneksi JDBC ke `pethotel_db`.
-- [ ] Menyimpan `reservations` dan `payments` dengan `PreparedStatement`.
-- [ ] Memakai `commit` dan `rollback` agar kedua data tersimpan bersamaan.
-- [ ] Menampilkan pesan jika koneksi atau penyimpanan gagal.
-- [ ] Export database dan menggabungkan kode semua anggota.
+---
 
-### Tugas Bersama
+## 🧵 Penjelasan Empat Modul
 
-- [ ] Menyepakati nama class, method, dan tarif sebelum mulai.
-- [ ] Menguji aplikasi.
-- [ ] Menyesuaikan UML dengan hasil akhir.
-- [ ] Menyusun laporan dan presentasi.
-
-## Kesepakatan Antarbagian
-
-Method berikut menghubungkan pekerjaan antaranggota, jadi jangan diubah tanpa memberi tahu tim.
-
-| Method | Dibuat oleh | Dipakai oleh |
+### 1. Inheritance
+| Kelas | Mewarisi | Fungsi |
 |---|---|---|
-| `getName()`, `getDailyRate()` | Nadine | Sabrina, Sultan, Adit |
-| `RoomSelectionFrame(Pet pet)` | Sabrina | Nadine |
-| `calculateTotal()` | Sabrina | Sultan, Adit |
-| `PaymentDialog(JFrame parent, Booking booking)` | Sultan | Sabrina |
-| `boolean save(Booking booking, Payment payment)` | Adit | Sultan |
+| `PilihHewanFrame`, `PilihKamarFrame`, `RiwayatFrame` | `JFrame` | Window utama aplikasi |
+| `PembayaranDialog` | `JDialog` | Dialog modal pembayaran |
+| `MuatRiwayatThread` | `Thread` | Thread pemuat riwayat |
 
-## Urutan Pengerjaan
+### 2. Abstract
+`BaseFrame` (abstract, turunan `JFrame`) dan `BaseDialog` (abstract, turunan `JDialog`) menyediakan pengaturan dasar window dan method abstrak `buatUI()`. Setiap frame/dialog wajib mengimplementasikannya sesuai tampilannya sendiri.
 
-1. Semua menyepakati struktur proyek dan database.
-2. Nadine membuat model hewan, Adit membuat koneksi database.
-3. Sabrina membuat Frame 2.
-4. Sultan membuat Frame 3.
-5. Adit menggabungkan seluruh bagian.
-6. Semua melakukan pengujian dan perbaikan.
+### 3. GUI (Java Swing)
+- Layout: `BorderLayout`, `GridLayout`, `BoxLayout`, `FlowLayout`.
+- Komponen: `JLabel`, `JButton`, `JRadioButton`, `JComboBox`, `JTable`, `JScrollPane`, `JOptionPane`.
+- Tampilan konsisten lewat palet warna dan helper di `Ui.java`.
 
-## Skenario Pengujian
-
-| No | Skenario | Hasil yang diharapkan |
+### 4. Thread
+| Mekanisme | Lokasi | Tujuan |
 |---|---|---|
-| 1 | Klik Next tanpa memilih hewan | Muncul peringatan |
-| 2 | Cat, Premium, 3 hari | Total Rp450.000 |
-| 3 | Ubah tipe kamar atau jumlah hari | Total langsung berubah |
-| 4 | Klik OK sebelum 10 detik | Data masuk ke `reservations` dan `payments` |
-| 5 | Biarkan waktu habis | Pembayaran batal, tidak ada data baru |
-| 6 | Matikan MySQL, lalu klik OK | Muncul pesan gagal, aplikasi tidak tertutup |
+| `javax.swing.Timer` | `PilihHewanFrame` | Jam berjalan tiap 1 detik |
+| `javax.swing.Timer` | `PembayaranDialog` | Countdown pembayaran 10 detik |
+| `Runnable` + `new Thread()` | `ProsesSimpanPesananTask` | Simpan pesanan ke DB tanpa freeze UI |
+| `extends Thread` | `MuatRiwayatThread` | Muat riwayat dari DB tanpa freeze UI |
+| `SwingUtilities.invokeLater` | `Main` + kedua thread | Mengembalikan update UI ke EDT |
+
+---
+
+## 🗄️ Database
+
+Nama database: `pethotel_db`. Tabel: `pets`, `rooms`, `reservations`, `payments`.
+
+1. Buat database lebih dulu (file SQL tidak berisi `CREATE DATABASE`):
+   ```sql
+   CREATE DATABASE pethotel_db;
+   ```
+2. Import `pethotel_db.sql` ke database tersebut (lewat phpMyAdmin atau `mysql -u root pethotel_db < pethotel_db.sql`).
+3. Pastikan MySQL berjalan di `localhost:3306`. Kredensial default ada di `Db.java` (`root`, tanpa password). Sesuaikan jika berbeda.
+
+> ⚠️ Harga di `rooms.daily_price` (30.000 / 45.000 / 60.000) berbeda dengan harga di enum `Kamar` (50.000 / 100.000 / 150.000). Aplikasi memakai harga dari enum `Kamar` untuk menghitung `total_price`, sedangkan `daily_price` tidak dipakai.
+
+---
+
+## ▶️ Cara Menjalankan
+
+Prasyarat: **JDK 11+** dan **MySQL** aktif.
+
+**Linux / macOS**
+```bash
+javac -cp "lib/*" -d bin src/*.java
+java -cp "bin:lib/*" Main
+```
+
+**Windows**
+```bat
+javac -cp "lib/*" -d bin src/*.java
+java -cp "bin;lib/*" Main
+```
+
+Jalankan dari folder root project agar path `assets/` terbaca. Di VS Code, konfigurasi sudah tersedia di `.vscode/settings.json`.
+
+> 💡 Sebaiknya folder `bin/` dimasukkan ke `.gitignore` karena berisi hasil kompilasi.
