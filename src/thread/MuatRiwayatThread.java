@@ -1,6 +1,6 @@
 package thread;
 
-import database.Db;
+import database.koneksi_db;
 import java.sql.SQLException;
 import java.util.List;
 import javax.swing.*;
@@ -19,7 +19,7 @@ public class MuatRiwayatThread extends Thread {
     @Override
     public void run() {
         try {
-            List<Object[]> daftar = Db.ambilRiwayatPesanan();
+            List<Object[]> daftar = koneksi_db.ambilRiwayatPesanan();
             SwingUtilities.invokeLater(() -> frame.tampilkan(idPemuatan, daftar));
         } catch (SQLException ex) {
             SwingUtilities.invokeLater(() -> frame.tampilkan(idPemuatan, null));

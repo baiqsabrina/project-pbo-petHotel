@@ -1,17 +1,21 @@
 package database;
 
+import view.Kamar;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import view.theme_pethotel;
 
-public final class Db {
+
+public final class koneksi_db
+ {
     private static final String URL = "jdbc:mysql://localhost:3306/pethotel_db?connectTimeout=3000";
     private static final String USER = "root";
     private static final String PASS = "";
 
-    private Db() {
+    private koneksi_db() {
     }
 
 //    connection
@@ -108,7 +112,7 @@ public final class Db {
                         hewan,
                         kamar,
                         durasi + " hari",
-                        Ui.formatRupiahTabel(total)
+                        theme_pethotel.formatRupiahTabel(total)
                 });
             }
         }

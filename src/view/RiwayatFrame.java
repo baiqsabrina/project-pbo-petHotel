@@ -29,7 +29,7 @@ public class RiwayatFrame extends JFrame {
         // Judul atas
         JLabel lblJudul = new JLabel("List pesanan yang sudah dipesan");
         lblJudul.setFont(new Font("SansSerif", Font.BOLD, 16));
-        lblJudul.setForeground(Ui.TEKS_NAVY);
+        lblJudul.setForeground(theme_pethotel.TEKS_NAVY);
         root.add(lblJudul, BorderLayout.NORTH);
 
         // Tabel riwayat (tidak bisa diedit)
@@ -60,13 +60,13 @@ public class RiwayatFrame extends JFrame {
         JPanel panelTombol = new JPanel(new BorderLayout());
         panelTombol.setBackground(Color.WHITE);
 
-        JButton btnKembali = Ui.buatTombolSekunder("Kembali ke pilih hewan");
+        JButton btnKembali = theme_pethotel.buatTombolSekunder("Kembali ke pilih hewan");
         btnKembali.addActionListener(e -> {
             new PilihHewanFrame().setVisible(true);
             dispose();
         });
 
-        JButton btnMuatUlang = Ui.buatTombolSekunder("Muat ulang");
+        JButton btnMuatUlang = theme_pethotel.buatTombolSekunder("Muat ulang");
         btnMuatUlang.addActionListener(e -> muatData());
 
         panelTombol.add(btnKembali, BorderLayout.WEST);
