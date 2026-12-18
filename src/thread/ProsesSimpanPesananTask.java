@@ -1,5 +1,6 @@
 package thread;
 
+import view.Kamar;
 import javax.swing.*;
 import java.sql.SQLException;
 
