@@ -14,20 +14,6 @@ Aplikasi desktop berbasis **Java Swing + MySQL (JDBC)** untuk memesan penitipan 
 | **GUI** | Frame pilih hewan (kartu hewan, header, tombol riwayat) | Frame pilih kamar (radio, combo durasi, total biaya) + helper UI | Dialog pembayaran (ringkasan, tombol konfirmasi) | Frame riwayat (tabel, status, tombol muat ulang) |
 | **Thread** | `Timer` jam berjalan + `SwingUtilities.invokeLater` di `Main` | `ProsesSimpanPesananTask` (`Runnable`) | `Timer` hitung mundur 10 detik + menjalankan `new Thread(task)` | `MuatRiwayatThread` |
 
-### Urutan push
-
-1. **Nadine** push `BaseFrame.java` dan **Sultan** push `BaseDialog.java` lebih dulu (dipakai oleh anggota lain).
-2. **Sabrina** dan **Adit** `git pull` dulu, lalu push bagian masing-masing.
-3. Tiap orang hanya mengubah file miliknya, sehingga risiko konflik merge kecil.
-
-### Checklist
-
-- [ ] Nadine: `Main.java`, `PilihHewanFrame.java`, `assets/`, `BaseFrame.java`
-- [ ] Sabrina: `PilihKamarFrame.java`, `Kamar.java`, `Ui.java`, `ProsesSimpanPesananTask.java`
-- [ ] Sultan: `PembayaranDialog.java`, `BaseDialog.java`
-- [ ] Adit: `RiwayatFrame.java`, `MuatRiwayatThread.java`, `Db.java`, `pethotel_db.sql`, `lib/`
-
-> **Catatan Abstract:** pada kode saat ini belum ada abstract class. `BaseFrame` dan `BaseDialog` adalah tambahan baru yang berisi pengaturan dasar window (ukuran, posisi, `setResizable`) dan satu method abstrak, misalnya `buatUI()`, yang diisi oleh masing-masing frame/dialog.
 
 ---
 
