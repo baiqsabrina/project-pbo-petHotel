@@ -142,7 +142,7 @@ public class PilihHewanFrame extends JFrame {
         });
         kartu.add(btnPilih, BorderLayout.SOUTH);
 
-        return kartu;
+        return kartu;  
     }
 
     @Override
