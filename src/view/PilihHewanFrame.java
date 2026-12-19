@@ -1,3 +1,5 @@
+package view;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -8,32 +10,32 @@ import java.util.Date;
 /**
  * Frame 1: Pemilihan Hewan (700x500) beserta jam aktif dan tombol riwayat pesanan.
  */
-public class PilihHewanFrame extends JFrame {
+public class PilihHewanFrame extends BaseFrame {
     private final JLabel lblJam = new JLabel();
     private Timer timerJam;
 
     public PilihHewanFrame() {
-        setTitle("Pet Hotel Management System");
-        setSize(700, 500);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
+        super("Pet Hotel Management System", 700, 500);
+        susunTampilan();
+    }
 
+    @Override
+    protected void susunTampilan() {
         JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(Ui.BG_KREM);
+        root.setBackground(theme_pethotel.BG_KREM);
         setContentPane(root);
 
         // Header atas
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(Color.WHITE);
         header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Ui.BORDER_ABU),
+                BorderFactory.createMatteBorder(0, 0, 1, 0, theme_pethotel.BORDER_ABU),
                 new EmptyBorder(12, 20, 12, 20)
         ));
 
         JLabel lblJudulApp = new JLabel("PET HOTEL");
         lblJudulApp.setFont(new Font("SansSerif", Font.BOLD, 16));
-        lblJudulApp.setForeground(Ui.TEKS_NAVY);
+        lblJudulApp.setForeground(theme_pethotel.TEKS_NAVY);
 
         lblJam.setFont(new Font("SansSerif", Font.PLAIN, 12));
         lblJam.setForeground(new Color(0x56, 0x65, 0x73));
@@ -45,16 +47,16 @@ public class PilihHewanFrame extends JFrame {
 
         // Konten utama
         JPanel konten = new JPanel(new BorderLayout(0, 14));
-        konten.setBackground(Ui.BG_KREM);
+        konten.setBackground(theme_pethotel.BG_KREM);
         konten.setBorder(new EmptyBorder(16, 20, 12, 20));
 
         JLabel lblSubJudul = new JLabel("Pilih hewan yang akan dititipkan");
         lblSubJudul.setFont(new Font("SansSerif", Font.BOLD, 15));
-        lblSubJudul.setForeground(Ui.TEKS_NAVY);
+        lblSubJudul.setForeground(theme_pethotel.TEKS_NAVY);
         konten.add(lblSubJudul, BorderLayout.NORTH);
 
         JPanel panelKartu = new JPanel(new GridLayout(1, 3, 14, 0));
-        panelKartu.setBackground(Ui.BG_KREM);
+        panelKartu.setBackground(theme_pethotel.BG_KREM);
         panelKartu.add(buatKartuHewan("Cat", "assets/kucing.jpg",
                 "Kucing rumahan dengan area istirahat tenang dan nyaman."));
         panelKartu.add(buatKartuHewan("Dog", "assets/anjing.jpg",
@@ -65,8 +67,8 @@ public class PilihHewanFrame extends JFrame {
 
         // Footer tombol riwayat di pojok kanan bawah
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
-        footer.setBackground(Ui.BG_KREM);
-        JButton btnRiwayat = Ui.buatTombolSekunder("List pesanan yang sudah dipesan");
+        footer.setBackground(theme_pethotel.BG_KREM);
+        JButton btnRiwayat = theme_pethotel.buatTombolSekunder("List pesanan yang sudah dipesan");
         btnRiwayat.addActionListener(e -> {
             new RiwayatFrame().setVisible(true);
             dispose();
@@ -90,7 +92,7 @@ public class PilihHewanFrame extends JFrame {
         JPanel kartu = new JPanel(new BorderLayout(0, 8));
         kartu.setBackground(Color.WHITE);
         kartu.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Ui.BORDER_ABU, 1),
+                BorderFactory.createLineBorder(theme_pethotel.BORDER_ABU, 1),
                 new EmptyBorder(14, 12, 14, 12)
         ));
 
@@ -104,7 +106,7 @@ public class PilihHewanFrame extends JFrame {
             lblGambar.setIcon(new ImageIcon(imgSkala));
         } else {
             lblGambar.setText("[ " + namaHewan + " ]");
-            lblGambar.setForeground(Ui.TOMBOL_ABU);
+            lblGambar.setForeground(theme_pethotel.TOMBOL_ABU);
             lblGambar.setFont(new Font("SansSerif", Font.BOLD, 14));
         }
         kartu.add(lblGambar, BorderLayout.NORTH);
@@ -117,7 +119,7 @@ public class PilihHewanFrame extends JFrame {
         JLabel lblNama = new JLabel(namaHewan, SwingConstants.CENTER);
         lblNama.setAlignmentX(Component.CENTER_ALIGNMENT);
         lblNama.setFont(new Font("SansSerif", Font.BOLD, 15));
-        lblNama.setForeground(Ui.TEKS_NAVY);
+        lblNama.setForeground(theme_pethotel.TEKS_NAVY);
 
         JLabel lblDesc = new JLabel("<html><div style='text-align:center;'>" + deskripsi + "</div></html>",
                 SwingConstants.CENTER);
@@ -131,10 +133,10 @@ public class PilihHewanFrame extends JFrame {
         kartu.add(tengah, BorderLayout.CENTER);
 
         // Tombol pilih hewan
-        JButton btnPilih = Ui.buatTombol("Pilih hewan", Ui.TOMBOL_HIJAU);
+        JButton btnPilih = theme_pethotel.buatTombol("Pilih hewan", theme_pethotel.TOMBOL_HIJAU);
         btnPilih.addActionListener(e -> {
             if (namaHewan == null || namaHewan.isBlank()) {
-                Ui.tampilPeringatan(this, "Pilih salah satu hewan!");
+                theme_pethotel.tampilPeringatan(this, "Pilih salah satu hewan!");
                 return;
             }
             new PilihKamarFrame(namaHewan).setVisible(true);
@@ -142,7 +144,7 @@ public class PilihHewanFrame extends JFrame {
         });
         kartu.add(btnPilih, BorderLayout.SOUTH);
 
-        return kartu;  
+        return kartu;
     }
 
     @Override
