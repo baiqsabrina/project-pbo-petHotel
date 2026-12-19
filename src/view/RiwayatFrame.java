@@ -8,18 +8,19 @@ import java.util.List;
 import thread.MuatRiwayatThread;
 
 
-public class RiwayatFrame extends JFrame {
-    private final DefaultTableModel tableModel;
+public class RiwayatFrame extends BaseFrame {
+    private DefaultTableModel tableModel;
     private final JLabel lblStatus = new JLabel();
     private int nomorPemuatan = 0;
 
     public RiwayatFrame() {
-        setTitle("Riwayat Pesanan");
-        setSize(700, 480);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
+        super("Riwayat Pesanan", 700, 480);
+        susunTampilan();
+        muatData(); // muat data awal saat frame dibuka
+    }
 
+    @Override
+    protected void susunTampilan() {
         JPanel root = new JPanel(new BorderLayout(0, 10));
         root.setBackground(Color.WHITE);
         root.setBorder(new EmptyBorder(16, 18, 16, 18));
@@ -31,7 +32,7 @@ public class RiwayatFrame extends JFrame {
         lblJudul.setForeground(theme_pethotel.TEKS_NAVY);
         root.add(lblJudul, BorderLayout.NORTH);
 
-        // Tabel riwayat (tidak bisa diedit)
+        
         String[] kolom = {"No.", "Waktu pesanan", "Hewan", "Kamar", "Durasi", "Total harga"};
         tableModel = new DefaultTableModel(kolom, 0) {
             @Override
@@ -74,10 +75,11 @@ public class RiwayatFrame extends JFrame {
 
         root.add(panelBawah, BorderLayout.SOUTH);
 
-        // Muat data awal saat frame dibuka
-        muatData();
     }
 
+    /**
+     * Memulai thread background untuk mengambil data riwayat dari database.
+     */
     private void muatData() {
         final int idPemuatan = ++nomorPemuatan;
         tableModel.setRowCount(0);
@@ -85,7 +87,7 @@ public class RiwayatFrame extends JFrame {
         new MuatRiwayatThread(this, idPemuatan).start();
     }
 
-    
+   
     public void tampilkan(int idPemuatan, List<Object[]> daftar) {
         if (idPemuatan != nomorPemuatan) {
             return; // Abaikan hasil dari thread lama
