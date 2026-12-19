@@ -18,7 +18,7 @@ public class PilihKamarFrame extends BaseFrame {
     private final JLabel lblRincian = new JLabel();
 
     public PilihKamarFrame(String hewanDipilih) {
-        super("Pet Hotel - Pilih Kamar", 600, 480);
+        super("Pet Hotel - Pilih Kamar", 700, 500);
         this.hewanDipilih = hewanDipilih;
         susunTampilan();
     }
