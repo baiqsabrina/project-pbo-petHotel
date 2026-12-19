@@ -32,7 +32,7 @@ CREATE TABLE `payments` (
   `reservation_id` int NOT NULL,
   `payment_status` enum('Pending','Success','Cancelled') DEFAULT 'Pending',
   `payment_date` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -43,7 +43,7 @@ CREATE TABLE `payments` (
 CREATE TABLE `pets` (
   `pet_id` int NOT NULL,
   `pet_type` enum('Cat','Dog','Rabbit') NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `pets`
@@ -67,7 +67,7 @@ CREATE TABLE `reservations` (
   `duration` int NOT NULL,
   `total_price` decimal(12,2) NOT NULL,
   `reservation_date` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -79,7 +79,7 @@ CREATE TABLE `rooms` (
   `room_id` int NOT NULL,
   `room_type` enum('Standard','Premium','VIP') NOT NULL,
   `daily_price` decimal(12,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `rooms`
@@ -115,9 +115,7 @@ ALTER TABLE `reservations`
   ADD KEY `pet_id` (`pet_id`),
   ADD KEY `room_id` (`room_id`);
 
---
--- Indexes for table `rooms`
---
+
 ALTER TABLE `rooms`
   ADD PRIMARY KEY (`room_id`);
 
@@ -131,31 +129,19 @@ ALTER TABLE `rooms`
 ALTER TABLE `payments`
   MODIFY `payment_id` int NOT NULL AUTO_INCREMENT;
 
---
--- AUTO_INCREMENT for table `pets`
---
+
 ALTER TABLE `pets`
   MODIFY `pet_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
---
--- AUTO_INCREMENT for table `reservations`
---
+
 ALTER TABLE `reservations`
   MODIFY `reservation_id` int NOT NULL AUTO_INCREMENT;
 
---
--- AUTO_INCREMENT for table `rooms`
---
+
 ALTER TABLE `rooms`
   MODIFY `room_id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
---
--- Constraints for dumped tables
---
 
---
--- Constraints for table `payments`
---
 ALTER TABLE `payments`
   ADD CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`reservation_id`);
 
