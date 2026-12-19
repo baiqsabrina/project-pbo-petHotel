@@ -3,8 +3,6 @@ package view;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.text.NumberFormat;
-import java.util.Locale;
 
 /**
  * Kelas utilitas untuk palet warna, format Rupiah, serta helper tombol dan popup.
@@ -21,21 +19,33 @@ public final class theme_pethotel {
 
     private theme_pethotel() {
     }
-
     /**
      * Memformat angka menjadi format Rupiah dengan pemisah ribuan titik (contoh: Rp 300.000).
      */
     public static String formatRupiah(long nominal) {
-        NumberFormat nf = NumberFormat.getInstance(new Locale("id", "ID"));
-        return "Rp " + nf.format(nominal);
+        return "Rp " + pisahRibuan(nominal);
     }
 
     /**
      * Memformat angka menjadi format Rupiah tanpa spasi untuk tabel riwayat (contoh: Rp300.000).
      */
     public static String formatRupiahTabel(long nominal) {
-        NumberFormat nf = NumberFormat.getInstance(new Locale("id", "ID"));
-        return "Rp" + nf.format(nominal);
+        return "Rp" + pisahRibuan(nominal);
+    }
+
+    /**
+     * Menyisipkan titik pemisah ribuan secara manual (contoh: 300000 menjadi 300.000).
+     */
+    private static String pisahRibuan(long nominal) {
+        String angka = String.valueOf(Math.abs(nominal));
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < angka.length(); i++) {
+            if (i > 0 && (angka.length() - i) % 3 == 0) {
+                sb.append('.');
+            }
+            sb.append(angka.charAt(i));
+        }
+        return (nominal < 0 ? "-" : "") + sb;
     }
 
     /**

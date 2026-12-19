@@ -5,7 +5,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
-import java.sql.SQLException;
 
 /**
  * Frame 3: Dialog Modal Pembayaran (400x320) di atas Frame 2 dengan countdown timer 10 detik.
