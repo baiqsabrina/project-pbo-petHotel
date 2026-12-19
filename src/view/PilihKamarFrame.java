@@ -8,7 +8,7 @@ import java.awt.*;
 /**
  * Frame 2: Pemilihan Kamar dan Durasi Penitipan (600x480).
  */
-public class PilihKamarFrame extends JFrame {
+public class PilihKamarFrame extends BaseFrame {
     private final String hewanDipilih;
     private final JRadioButton rbStandard = new JRadioButton();
     private final JRadioButton rbPremium = new JRadioButton();
@@ -18,14 +18,13 @@ public class PilihKamarFrame extends JFrame {
     private final JLabel lblRincian = new JLabel();
 
     public PilihKamarFrame(String hewanDipilih) {
+        super("Pet Hotel - Pilih Kamar", 600, 480);
         this.hewanDipilih = hewanDipilih;
+        susunTampilan();
+    }
 
-        setTitle("Pet Hotel - Pilih Kamar");
-        setSize(600, 480);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
-
+    @Override
+    protected void susunTampilan() {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(theme_pethotel.BG_KREM);
         setContentPane(root);
