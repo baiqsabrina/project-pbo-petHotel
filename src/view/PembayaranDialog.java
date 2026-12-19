@@ -1,3 +1,6 @@
+package view;
+
+import thread.ProsesSimpanPesananTask;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -24,7 +27,7 @@ public class PembayaranDialog extends JDialog {
         long totalBayar = (long) kamar.getHargaPerHari() * durasi;
 
         JPanel root = new JPanel(new BorderLayout(0, 10));
-        root.setBackground(Ui.BG_KREM);
+        root.setBackground(theme_pethotel.BG_KREM);
         root.setBorder(new EmptyBorder(12, 16, 12, 16));
         setContentPane(root);
 
@@ -32,30 +35,30 @@ public class PembayaranDialog extends JDialog {
         JPanel panelRingkasan = new JPanel(new GridLayout(5, 2, 8, 6));
         panelRingkasan.setBackground(Color.WHITE);
         TitledBorder tb = BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Ui.BORDER_ABU, 1), "Ringkasan Pesanan");
+                BorderFactory.createLineBorder(theme_pethotel.BORDER_ABU, 1), "Ringkasan Pesanan");
         tb.setTitleFont(new Font("SansSerif", Font.BOLD, 12));
-        tb.setTitleColor(Ui.TEKS_NAVY);
+        tb.setTitleColor(theme_pethotel.TEKS_NAVY);
         panelRingkasan.setBorder(BorderFactory.createCompoundBorder(tb, new EmptyBorder(6, 10, 8, 10)));
 
         tambahBaris(panelRingkasan, "Hewan", ": " + hewan, false);
         tambahBaris(panelRingkasan, "Kamar", ": " + kamar.getNama(), false);
         tambahBaris(panelRingkasan, "Durasi", ": " + durasi + " hari", false);
-        tambahBaris(panelRingkasan, "Tarif per hari", ": " + Ui.formatRupiah(kamar.getHargaPerHari()), false);
-        tambahBaris(panelRingkasan, "Total bayar", ": " + Ui.formatRupiah(totalBayar), true);
+        tambahBaris(panelRingkasan, "Tarif per hari", ": " + theme_pethotel.formatRupiah(kamar.getHargaPerHari()), false);
+        tambahBaris(panelRingkasan, "Total bayar", ": " + theme_pethotel.formatRupiah(totalBayar), true);
 
         root.add(panelRingkasan, BorderLayout.CENTER);
 
         // Panel bawah: Timer, tombol konfirmasi, dan keterangan
         JPanel panelBawah = new JPanel();
         panelBawah.setLayout(new BoxLayout(panelBawah, BoxLayout.Y_AXIS));
-        panelBawah.setBackground(Ui.BG_KREM);
+        panelBawah.setBackground(theme_pethotel.BG_KREM);
 
         lblTimer.setFont(new Font("SansSerif", Font.BOLD, 14));
-        lblTimer.setForeground(Ui.ORANYE);
+        lblTimer.setForeground(theme_pethotel.ORANYE);
         lblTimer.setAlignmentX(Component.CENTER_ALIGNMENT);
         perbaruiLabelTimer();
 
-        JButton btnKonfirmasi = Ui.buatTombol("Konfirmasi Pembayaran", Ui.TOMBOL_HIJAU);
+        JButton btnKonfirmasi = theme_pethotel.buatTombol("Konfirmasi Pembayaran", theme_pethotel.TOMBOL_HIJAU);
         btnKonfirmasi.setAlignmentX(Component.CENTER_ALIGNMENT);
         btnKonfirmasi.addActionListener(e -> prosesKonfirmasi(parent, btnKonfirmasi, hewan, kamar, durasi, totalBayar));
 
@@ -77,7 +80,7 @@ public class PembayaranDialog extends JDialog {
             if (sisaWaktu <= 0) {
                 timer.stop();
                 dispose();
-                Ui.tampilPeringatan(parent, "Waktu pembayaran habis! Pembayaran dibatalkan.");
+                theme_pethotel.tampilPeringatan(parent, "Waktu pembayaran habis! Pembayaran dibatalkan.");
             } else {
                 perbaruiLabelTimer();
             }
@@ -112,14 +115,14 @@ public class PembayaranDialog extends JDialog {
 
     public void selesaiSimpan(int reservationId) {
         dispose();
-        Ui.tampilSukses(parent, "Pembayaran berhasil", "Pesanan #" + reservationId + " berhasil disimpan.");
+        theme_pethotel.tampilSukses(parent, "Pembayaran berhasil", "Pesanan #" + reservationId + " berhasil disimpan.");
         new PilihHewanFrame().setVisible(true);
         parent.dispose();
     }
 
     public void gagalSimpan() {
         dispose();
-        Ui.tampilError(parent, "Checkout gagal",
+        theme_pethotel.tampilError(parent, "Checkout gagal",
                 "Pesanan gagal disimpan. Periksa koneksi dan skema database.");
     }
 

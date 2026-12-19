@@ -1,7 +1,11 @@
 package thread;
 
+import view.PembayaranDialog;
 import view.Kamar;
 import javax.swing.*;
+
+import database.koneksi_db;
+
 import java.sql.SQLException;
 
 /**
@@ -25,7 +29,7 @@ public class ProsesSimpanPesananTask implements Runnable {
     @Override
     public void run() {
         try {
-            int reservationId = Db.simpanPesanan(hewan, kamar, durasi, totalBayar);
+            int reservationId = koneksi_db.simpanPesanan(hewan, kamar, durasi, totalBayar);
             SwingUtilities.invokeLater(() -> dialog.selesaiSimpan(reservationId));
         } catch (SQLException ex) {
             SwingUtilities.invokeLater(dialog::gagalSimpan);

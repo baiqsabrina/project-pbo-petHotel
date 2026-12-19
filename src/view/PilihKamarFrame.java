@@ -1,3 +1,5 @@
+package view;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -153,7 +155,7 @@ public class PilihKamarFrame extends JFrame {
 
     private TitledBorder buatTitledBorder(String judul) {
         TitledBorder tb = BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Ui.BORDER_ABU, 1), judul);
+                BorderFactory.createLineBorder(theme_pethotel.BORDER_ABU, 1), judul);
         tb.setTitleFont(new Font("SansSerif", Font.BOLD, 12));
         tb.setTitleColor(theme_pethotel.TEKS_NAVY);
         return BorderFactory.createTitledBorder(tb);
