@@ -121,8 +121,7 @@ public class PilihHewanFrame extends BaseFrame {
         lblNama.setFont(new Font("SansSerif", Font.BOLD, 15));
         lblNama.setForeground(theme_pethotel.TEKS_NAVY);
 
-        JLabel lblDesc = new JLabel("<html><div style='text-align:center;'>" + deskripsi + "</div></html>",
-                SwingConstants.CENTER);
+        JLabel lblDesc = new JLabel(deskripsi, SwingConstants.CENTER);
         lblDesc.setAlignmentX(Component.CENTER_ALIGNMENT);
         lblDesc.setFont(new Font("SansSerif", Font.PLAIN, 11));
         lblDesc.setForeground(new Color(0x56, 0x65, 0x73));
@@ -142,7 +141,7 @@ public class PilihHewanFrame extends BaseFrame {
             new PilihKamarFrame(namaHewan).setVisible(true);
             dispose();
         });
-        kartu.add(btnPilih, BorderLayout.SOUTH);
+        kartu.add(btnPilih, BorderLayout.NORTH);
 
         return kartu;
     }
