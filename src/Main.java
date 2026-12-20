@@ -14,4 +14,4 @@ public class Main {
     }
 }
 
-  coba jelasin ini buat apa kodenya
+  

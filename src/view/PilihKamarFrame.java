@@ -146,9 +146,9 @@ public class PilihKamarFrame extends BaseFrame {
 
     private void konfigurasiRadio(JRadioButton rb, Kamar kamar) {
         rb.setBackground(Color.WHITE);
-        rb.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        rb.setText("<html><b>" + kamar.getNama() + "</b> - " + theme_pethotel.formatRupiah(kamar.getHargaPerHari())
-                + "/hari (" + kamar.getKeterangan() + ")</html>");
+        rb.setFont(new Font("SansSerif", Font.BOLD, 12));
+        rb.setText(kamar.getNama() + " - " + theme_pethotel.formatRupiah(kamar.getHargaPerHari())
+                + "/hari (" + kamar.getKeterangan() + ")");
         rb.addActionListener(e -> perbaruiTotal());
     }
 
