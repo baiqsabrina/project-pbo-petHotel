@@ -13,9 +13,3 @@ public class Main {
         SwingUtilities.invokeLater(() -> new PilihHewanFrame().setVisible(true));
     }
 }
-
-<<<<<<< HEAD
-  
-=======
-
->>>>>>> 707f4d04313cde0634e7ee3020bf62aac1cbd03b
