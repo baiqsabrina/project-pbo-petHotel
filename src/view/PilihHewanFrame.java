@@ -109,7 +109,7 @@ public class PilihHewanFrame extends BaseFrame {
             lblGambar.setForeground(theme_pethotel.TOMBOL_ABU);
             lblGambar.setFont(new Font("SansSerif", Font.BOLD, 14));
         }
-        kartu.add(lblGambar, BorderLayout.SOUTH);
+        kartu.add(lblGambar, BorderLayout.NORTH);
 
         // Nama & deskripsi singkat
         JPanel tengah = new JPanel();
@@ -141,7 +141,7 @@ public class PilihHewanFrame extends BaseFrame {
             new PilihKamarFrame(namaHewan).setVisible(true);
             dispose();
         });
-        kartu.add(btnPilih, BorderLayout.NORTH);
+        kartu.add(btnPilih, BorderLayout.SOUTH);
 
         return kartu;
     }

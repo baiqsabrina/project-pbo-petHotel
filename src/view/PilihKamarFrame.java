@@ -157,7 +157,7 @@ public class PilihKamarFrame extends BaseFrame {
                 BorderFactory.createLineBorder(theme_pethotel.BORDER_ABU, 1), judul);
         tb.setTitleFont(new Font("SansSerif", Font.BOLD, 12));
         tb.setTitleColor(theme_pethotel.TEKS_NAVY);
-        return BorderFactory.createTitledBorder(tb);
+        return tb;
     }
 
     private Kamar getKamarTerpilih() {

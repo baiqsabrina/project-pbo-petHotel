@@ -1,7 +1,6 @@
 package thread;
 
-import view.PembayaranDialog;
-import view.Kamar;
+import view.*;
 import javax.swing.*;
 
 import database.koneksi_db;
@@ -31,9 +30,8 @@ public class ProsesSimpanPesananTask implements Runnable {
         try {
             int reservationId = koneksi_db.simpanPesanan(hewan, kamar, durasi, totalBayar);
             SwingUtilities.invokeLater(() -> dialog.selesaiSimpan(reservationId));
-        } catch (SQLException ex) {
+        } catch (SQLException e) {
             SwingUtilities.invokeLater(dialog::gagalSimpan);
         }
     }
 }
-
